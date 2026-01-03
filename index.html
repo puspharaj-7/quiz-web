@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="quiz-container">
+    <h1> CODE CRAFT 💻 </h1>
+    <div id="quiz-box">
+      <div id="question">Loading...</div>
+      <ul id="options"></ul>
+      <div id="timer">Time Left: <span id="time">30</span>s</div>
+      <button id="next-btn">Next</button>
+    </div>
+    <div id="result-box" class="hidden">
+      <h2>Quiz Completed!</h2>
+      <p>Your Score: <span id="score"></span> / <span id="total"></span></p>
+      <button onclick="location.reload()">Try Again</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "What does the alt attribute in an <img> tag provide?",
+        options: ["Image caption", "Image alignment", "Text description", "Tooltip text"],
+        answer: "Text description"
+      },
+      {
+        question: "Which CSS unit is relative to the font-size of the root element?",
+        options: ["em", "vh", "rem", "%"],
+        answer: "rem"
+      },
+      {
+        question: "What does the === operator check in JavaScript?",
+        options: ["Value only", "Type only", "Value and type", "Reference"],
+        answer: "Value and type"
+      },
+      {
+        question: "Which of the following tags is used to embed JavaScript code in HTML?",
+        options: ["<js>", "<javascript>", "<code>", "<script>"],
+        answer: "<script>"
+      },
+      {
+        question: "What does flex: 1 do in a Flexbox container?",
+        options: ["Fixed size", "Shrinks only", "Grow equally", "Aligns center"],
+        answer: "Grow equally"
+      },
+      {
+        question: "Which method adds a new element to the end of an array in JavaScript?",
+        options: ["shift()", "unshift()", "pop()", "push()"],
+        answer: "push()"
+      },
+      {
+        question: "Which function is used to print something in the console in JavaScript?",
+        options: ["print()", "console.log()", "log.console()", "alert()"],
+        answer: "console.log()"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let timeLeft = 30;
+    let timer;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const timerEl = document.getElementById("time");
+    const resultBox = document.getElementById("result-box");
+    const quizBox = document.getElementById("quiz-box");
+    const scoreEl = document.getElementById("score");
+    const totalEl = document.getElementById("total");
+
+    function loadQuestion() {
+      clearInterval(timer);
+      timeLeft = 30;
+      timerEl.textContent = timeLeft;
+      timer = setInterval(updateTimer, 1000);
+
+      const current = quizData[currentQuestion];
+      questionEl.textContent = current.question;
+      optionsEl.innerHTML = "";
+
+      current.options.forEach(option => {
+        const li = document.createElement("li");
+        li.textContent = option;
+        li.addEventListener("click", () => selectAnswer(li, current.answer));
+        optionsEl.appendChild(li);
+      });
+    }
+
+    function updateTimer() {
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if (timeLeft === 0) {
+        clearInterval(timer);
+        nextBtn.click();
+      }
+    }
+
+    function selectAnswer(selected, correct) {
+      Array.from(optionsEl.children).forEach(li => {
+        li.style.pointerEvents = "none";
+        if (li.textContent === correct) {
+          li.style.background = "#28a745";
+        } else if (li === selected) {
+          li.style.background = "#dc3545";
+        }
+      });
+      if (selected.textContent === correct) score++;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      quizBox.classList.add("hidden");
+      resultBox.classList.remove("hidden");
+      scoreEl.textContent = score;
+      totalEl.textContent = quizData.length;
+    }
+
+    // Initial load
+    loadQuestion();
+  </script>
+</body>
+</html>
